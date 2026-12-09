@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <react/cxxstableapi/UmbrellaGuard.h>
+#include <react/cxxstableapi/FrameworksGuard.h>
 
 #include <string_view>
 
@@ -34,6 +34,10 @@ enum class CSSTokenType {
   Percentage,
   WhiteSpace,
   Hash,
+  String,
+  BadString,
+  Url,
+  BadUrl,
 };
 
 /*

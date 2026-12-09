@@ -4,7 +4,7 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  *
- * @generated SignedSource<<94c1abd04adec2f81634da6786979552>>
+ * @generated SignedSource<<6aefd89ad6064146dd9a21cc5cb1a010>>
  */
 
 /**
@@ -29,11 +29,11 @@ class ReactNativeFeatureFlagsOverridesOSSCanary : public ReactNativeFeatureFlags
  public:
     ReactNativeFeatureFlagsOverridesOSSCanary() = default;
 
-  bool cxxNativeAnimatedEnabled() override {
+  bool enableAccessibilityOrder() override {
     return true;
   }
 
-  bool enableAccessibilityOrder() override {
+  bool enableFlushSync() override {
     return true;
   }
 
@@ -45,19 +45,35 @@ class ReactNativeFeatureFlagsOverridesOSSCanary : public ReactNativeFeatureFlags
     return true;
   }
 
+  bool enableResizeObserverByDefault() override {
+    return true;
+  }
+
   bool enableSwiftUIBasedFilters() override {
     return true;
   }
 
-  bool fuseboxFrameRecordingEnabled() override {
+  bool fixBorderlessRippleAndroid() override {
     return true;
   }
 
-  bool fuseboxWebSocketEventsEnabled() override {
+  bool fixProgrammaticScrollMomentumEventsIOS() override {
+    return true;
+  }
+
+  bool fixTextInlineViewLineHeight() override {
+    return true;
+  }
+
+  bool optimizedAnimatedPropUpdates() override {
     return true;
   }
 
   bool useNativeViewConfigsInBridgelessMode() override {
+    return true;
+  }
+
+  bool useSharedAnimatedBackend() override {
     return true;
   }
 

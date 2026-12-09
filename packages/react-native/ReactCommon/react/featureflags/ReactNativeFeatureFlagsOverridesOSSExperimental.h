@@ -4,7 +4,7 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  *
- * @generated SignedSource<<03cfd37618eb47d4612a78af04c9332f>>
+ * @generated SignedSource<<7ab782a8fdd8d14812708959ed8eb11f>>
  */
 
 /**
@@ -29,6 +29,10 @@ class ReactNativeFeatureFlagsOverridesOSSExperimental : public ReactNativeFeatur
  public:
     ReactNativeFeatureFlagsOverridesOSSExperimental() = default;
 
+  bool disableIdleEventDispatchFrameCallbackRearmAndroid() override {
+    return true;
+  }
+
   bool disableIdleMountItemFrameCallbackRearmAndroid() override {
     return true;
   }
@@ -38,10 +42,6 @@ class ReactNativeFeatureFlagsOverridesOSSExperimental : public ReactNativeFeatur
   }
 
   bool preventShadowTreeCommitExhaustion() override {
-    return true;
-  }
-
-  bool useSharedAnimatedBackend() override {
     return true;
   }
 };

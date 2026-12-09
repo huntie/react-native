@@ -15,7 +15,7 @@ interface ErrnoError extends Error {
   code?: string;
   dest?: string;
   errno?: string | number;
-  info?: Object;
+  info?: any;
   path?: string;
   port?: number;
   syscall?: string;
@@ -56,6 +56,7 @@ type buffer$ToJSONRet = {
   ...
 };
 
+// $FlowFixMe[incompatible-type]
 declare class Buffer extends Uint8Array {
   constructor(
     value: Array<number> | number | string | Buffer | ArrayBuffer,
@@ -71,6 +72,7 @@ declare class Buffer extends Uint8Array {
     sourceStart?: number,
     sourceEnd?: number,
   ): number;
+  // $FlowFixMe[incompatible-type]
   entries(): IteratorObject<[number, number]>;
   equals(otherBuffer: Buffer): boolean;
   fill(
@@ -116,6 +118,7 @@ declare class Buffer extends Uint8Array {
   readUIntBE(offset: number, byteLength: number, noAssert?: boolean): number;
   readUIntLE(offset: number, byteLength: number, noAssert?: boolean): number;
   slice(start?: number, end?: number): this;
+  subarray(start?: number, end?: number): this;
   swap16(): Buffer;
   swap32(): Buffer;
   swap64(): Buffer;
@@ -423,7 +426,7 @@ type child_process$spawnSyncRet<T extends string | Buffer> = Readonly<{
   // TODO: subprocess.status may be null in case of error or signal
   status: number,
   signal: string | null,
-  error: Error | void,
+  error: Error | undefined,
 }>;
 
 type child_process$spawnSyncOpts = Readonly<{
@@ -536,9 +539,9 @@ declare module 'child_process' {
         ? StreamForChannel<FD>
         : E extends string
           ? null
-          : E[FD] extends child_process$StdioPipe
+          : NonNullable<E>[FD] extends child_process$StdioPipe
             ? StreamForChannel<FD>
-            : E[FD] extends string | number
+            : NonNullable<E>[FD] extends string | number
               ? null
               : null | StreamForChannel<FD>
       : PipeByDefault extends true
@@ -731,9 +734,9 @@ declare module 'cluster' {
     isDead(): boolean;
     kill(signal?: string): void;
     send(
-      message: Object,
-      sendHandleOrCallback?: child_process$Handle | Function,
-      callback?: Function,
+      message: any,
+      sendHandleOrCallback?: child_process$Handle | any,
+      callback?: any,
     ): boolean;
   }
 
@@ -745,7 +748,7 @@ declare module 'cluster' {
     workers: {[id: number]: Worker};
 
     disconnect(callback?: () => void): void;
-    fork(env?: Object): Worker;
+    fork(env?: any): Worker;
     setupMaster(settings?: ClusterSettingsOpt): void;
   }
 
@@ -755,7 +758,7 @@ declare module 'cluster' {
 declare module 'console' {
   declare function assert(value: any, ...message: any): void;
   declare function dir(
-    obj: Object,
+    obj: any,
     options: {
       showHidden: boolean,
       depth: number,
@@ -774,7 +777,7 @@ declare module 'console' {
     constructor(stdout: stream$Writable, stdin?: stream$Writable): void;
     assert(value: any, ...message: any): void;
     dir(
-      obj: Object,
+      obj: any,
       options: {
         showHidden: boolean,
         depth: number,
@@ -1106,13 +1109,13 @@ declare module 'crypto' {
     salt: string | Buffer,
     keylen: number,
     options:
-      | {|N?: number, r?: number, p?: number, maxmem?: number|}
-      | {|
+      | {N?: number, r?: number, p?: number, maxmem?: number}
+      | {
           cost?: number,
           blockSize?: number,
           parallelization?: number,
           maxmem?: number,
-        |},
+        },
     callback: (err: ?Error, derivedKey: Buffer) => void,
   ): void;
   declare function scrypt(
@@ -1126,13 +1129,13 @@ declare module 'crypto' {
     salt: string | Buffer,
     keylen: number,
     options?:
-      | {|N?: number, r?: number, p?: number, maxmem?: number|}
-      | {|
+      | {N?: number, r?: number, p?: number, maxmem?: number}
+      | {
           cost?: number,
           blockSize?: number,
           parallelization?: number,
           maxmem?: number,
-        |},
+        },
   ): Buffer;
   declare function privateDecrypt(
     private_key: crypto$key,
@@ -1418,21 +1421,21 @@ declare class events$EventEmitter {
   static listenerCount(emitter: events$EventEmitter, event: string): number;
   static defaultMaxListeners: number;
 
-  addListener(event: string, listener: Function): this;
+  addListener(event: string, listener: any): this;
   emit(event: string, ...args: Array<any>): boolean;
   eventNames(): Array<string>;
-  listeners(event: string): Array<Function>;
+  listeners(event: string): Array<any>;
   listenerCount(event: string): number;
-  on(event: string, listener: Function): this;
-  once(event: string, listener: Function): this;
-  prependListener(event: string, listener: Function): this;
-  prependOnceListener(event: string, listener: Function): this;
+  on(event: string, listener: any): this;
+  once(event: string, listener: any): this;
+  prependListener(event: string, listener: any): this;
+  prependOnceListener(event: string, listener: any): this;
   removeAllListeners(event?: string): this;
-  removeListener(event: string, listener: Function): this;
-  off(event: string, listener: Function): this;
+  removeListener(event: string, listener: any): this;
+  off(event: string, listener: any): this;
   setMaxListeners(n: number): this;
   getMaxListeners(): number;
-  rawListeners(event: string): Array<Function>;
+  rawListeners(event: string): Array<any>;
 }
 
 declare module 'events' {
@@ -1448,13 +1451,13 @@ declare class domain$Domain extends events$EventEmitter {
   members: Array<any>;
 
   add(emitter: events$EventEmitter): void;
-  bind(callback: Function): Function;
+  bind(callback: any): any;
   dispose(): void;
   enter(): void;
   exit(): void;
-  intercept(callback: Function): Function;
+  intercept(callback: any): any;
   remove(emitter: events$EventEmitter): void;
-  run(fn: Function): void;
+  run(fn: any): void;
 }
 
 declare module 'domain' {
@@ -1617,17 +1620,20 @@ declare module 'fs' {
   declare function readlinkSync(path: string): string;
   declare function realpath(
     path: string,
-    cache?: Object,
+    cache?: any,
     callback?: (err: ?ErrnoError, resolvedPath: string) => void,
   ): void;
-  declare function realpathSync(path: string, cache?: Object): string;
+  declare var realpathSync: {
+    (path: string, cache?: any): string,
+    native(path: string): string,
+  };
   declare function unlink(
     path: string,
     callback?: (err: ?ErrnoError) => void,
   ): void;
   declare function unlinkSync(path: string): void;
 
-  declare type RmDirOptions = {|
+  declare type RmDirOptions = {
     /**
      * If an `EBUSY`, `EMFILE`, `ENFILE`, `ENOTEMPTY`, or
      * `EPERM` error is encountered, Node.js will retry the operation with a linear
@@ -1653,7 +1659,7 @@ declare module 'fs' {
      * @default 100
      */
     retryDelay?: number | void,
-  |};
+  };
 
   declare function rmdir(
     path: PathLike,
@@ -1666,12 +1672,12 @@ declare module 'fs' {
   ): void;
   declare function rmdirSync(path: PathLike, options?: RmDirOptions): void;
 
-  declare type RmOptions = {|
+  declare type RmOptions = {
     /**
      * When `true`, exceptions will be ignored if `path` does not exist.
      * @default false
      */
-    force?: boolean | void,
+    force?: boolean | undefined,
     /**
      * If an `EBUSY`, `EMFILE`, `ENFILE`, `ENOTEMPTY`, or
      * `EPERM` error is encountered, Node.js will retry the operation with a linear
@@ -1680,20 +1686,20 @@ declare module 'fs' {
      * `true`.
      * @default 0
      */
-    maxRetries?: number | void,
+    maxRetries?: number | undefined,
     /**
      * If `true`, perform a recursive directory removal. In
      * recursive mode, operations are retried on failure.
      * @default false
      */
-    recursive?: boolean | void,
+    recursive?: boolean | undefined,
     /**
      * The amount of time in milliseconds to wait between retries.
      * This option is ignored if the `recursive` option is not `true`.
      * @default 100
      */
-    retryDelay?: number | void,
-  |};
+    retryDelay?: number | undefined,
+  };
 
   /**
    * Asynchronously removes files and directories (modeled on the standard POSIX `rm`utility). No arguments other than a possible exception are given to the
@@ -2085,11 +2091,8 @@ declare module 'fs' {
     callback?: (err: ?ErrnoError) => void,
   ): void;
   declare function accessSync(path: string, mode?: number): void;
-  declare function createReadStream(path: string, options?: Object): ReadStream;
-  declare function createWriteStream(
-    path: string,
-    options?: Object,
-  ): WriteStream;
+  declare function createReadStream(path: string, options?: any): ReadStream;
+  declare function createWriteStream(path: string, options?: any): WriteStream;
   declare function fdatasync(
     fd: number,
     callback: (err: ?ErrnoError) => void,
@@ -2282,7 +2285,7 @@ declare module 'fs' {
     read(): Promise<?Dirent>;
     read(cb: (err?: Error, dirent: ?Dirent) => void): void;
     readSync(): ?Dirent;
-    @@asyncIterator(): AsyncIterator<Dirent>;
+    [Symbol.asyncIterator](): AsyncIterator<Dirent>;
   }
   type AppendOrWriteToFileHandle = (
     data:
@@ -2425,8 +2428,8 @@ declare module 'fs' {
       options?: GlobOptions<WithFileTypes>,
     ): Node$Conditional<
       WithFileTypes,
-      AsyncIterator<Dirent>,
-      AsyncIterator<string>,
+      AsyncIteratorObject<Dirent>,
+      AsyncIteratorObject<string>,
     >,
     lchmod(path: FSPromisePath, mode: number): Promise<void>,
     lchown(path: FSPromisePath, uid: number, guid: number): Promise<void>,
@@ -2536,7 +2539,7 @@ declare module 'fs' {
         maxQueue?: number,
         overflow?: 'ignore' | 'throw',
       }>,
-    ): AsyncIterator<{eventType: string, filename: ?string}>,
+    ): AsyncIteratorObject<{eventType: string, filename: ?string}>,
     write<T extends Buffer | Uint8Array>(
       filehandle: FileHandle,
       buffer: T,
@@ -2549,7 +2552,7 @@ declare module 'fs' {
       ...
     }>,
     writeFile(
-      FSPromisePath | FileHandle,
+      file: FSPromisePath | FileHandle,
       data: string | Buffer | Uint8Array,
       options?: string | WriteOptions,
     ): Promise<void>,
@@ -2593,12 +2596,12 @@ declare class http$Agent<out SocketT = net$Socket> {
 declare class http$IncomingMessage<
   SocketT = net$Socket,
 > extends stream$Readable {
-  headers: Object;
+  headers: any;
   rawHeaders: Array<string>;
   httpVersion: string;
   method: string;
-  trailers: Object;
-  setTimeout(msecs: number, callback: Function): void;
+  trailers: any;
+  setTimeout(msecs: number, callback: any): void;
   socket: SocketT;
   statusCode: number;
   statusMessage: string;
@@ -2620,7 +2623,7 @@ declare class http$ClientRequest<
   setHeader(name: string, value: string | Array<string>): void;
   setNoDelay(noDelay?: boolean): void;
   setSocketKeepAlive(enable?: boolean, initialDelay?: number): void;
-  setTimeout(msecs: number, callback?: Function): void;
+  setTimeout(msecs: number, callback?: any): void;
   readonly socket: SocketT | null;
 }
 
@@ -2637,7 +2640,7 @@ declare class http$ServerResponse extends stream$Writable {
   removeHeader(name: string): void;
   sendDate: boolean;
   setHeader(name: string, value: string | Array<string>): void;
-  setTimeout(msecs: number, callback?: Function): http$ServerResponse;
+  setTimeout(msecs: number, callback?: any): http$ServerResponse;
   socket: net$Socket;
   statusCode: number;
   statusMessage: string;
@@ -2656,13 +2659,13 @@ declare class http$Server extends net$Server {
     port?: number,
     hostname?: string,
     backlog?: number,
-    callback?: Function,
+    callback?: any,
   ): this;
   // The following signatures are added to allow omitting intermediate arguments
-  listen(port?: number, backlog?: number, callback?: Function): this;
-  listen(port?: number, hostname?: string, callback?: Function): this;
-  listen(port?: number, callback?: Function): this;
-  listen(path: string, callback?: Function): this;
+  listen(port?: number, backlog?: number, callback?: any): this;
+  listen(port?: number, hostname?: string, callback?: any): this;
+  listen(port?: number, callback?: any): this;
+  listen(path: string, callback?: any): this;
   listen(
     handle: {
       port?: number,
@@ -2675,7 +2678,7 @@ declare class http$Server extends net$Server {
       ipv6Only?: boolean,
       ...
     },
-    callback?: Function,
+    callback?: any,
   ): this;
   listening: boolean;
   close(callback?: (error: ?Error) => unknown): this;
@@ -2684,7 +2687,7 @@ declare class http$Server extends net$Server {
   maxHeadersCount: number;
   keepAliveTimeout: number;
   headersTimeout: number;
-  setTimeout(msecs: number, callback: Function): this;
+  setTimeout(msecs: number, callback: any): this;
   timeout: number;
 }
 
@@ -2693,13 +2696,13 @@ declare class https$Server extends tls$Server {
     port?: number,
     hostname?: string,
     backlog?: number,
-    callback?: Function,
+    callback?: any,
   ): this;
   // The following signatures are added to allow omitting intermediate arguments
-  listen(port?: number, backlog?: number, callback?: Function): this;
-  listen(port?: number, hostname?: string, callback?: Function): this;
-  listen(port?: number, callback?: Function): this;
-  listen(path: string, callback?: Function): this;
+  listen(port?: number, backlog?: number, callback?: any): this;
+  listen(port?: number, hostname?: string, callback?: any): this;
+  listen(port?: number, callback?: any): this;
+  listen(path: string, callback?: any): this;
   listen(
     handle: {
       port?: number,
@@ -2712,18 +2715,18 @@ declare class https$Server extends tls$Server {
       ipv6Only?: boolean,
       ...
     },
-    callback?: Function,
+    callback?: any,
   ): this;
   close(callback?: (error: ?Error) => unknown): this;
   closeAllConnections(): void;
   closeIdleConnections(): void;
   keepAliveTimeout: number;
   headersTimeout: number;
-  setTimeout(msecs: number, callback: Function): this;
+  setTimeout(msecs: number, callback: any): this;
   timeout: number;
 }
 
-type requestOptions = {|
+type requestOptions = {
   auth?: string,
   defaultPort?: number,
   family?: number,
@@ -2738,14 +2741,14 @@ type requestOptions = {|
   setHost?: boolean,
   socketPath?: string,
   timeout?: number,
-|};
+};
 
 type http$requestOptions = {
   ...requestOptions,
   agent?: boolean | http$Agent<net$Socket>,
   createConnection?: (
     options: net$connectOptions,
-    callback?: Function,
+    callback?: any,
   ) => net$Socket,
   ...
 };
@@ -2771,10 +2774,7 @@ declare module 'http' {
 
   declare class Server extends http$Server {}
   declare class Agent extends http$Agent<net$Socket> {
-    createConnection(
-      options: net$connectOptions,
-      callback?: Function,
-    ): net$Socket;
+    createConnection(options: net$connectOptions, callback?: any): net$Socket;
   }
   declare class ClientRequest extends http$ClientRequest<net$Socket> {}
   declare class IncomingMessage extends http$IncomingMessage<net$Socket> {}
@@ -2827,7 +2827,7 @@ type https$requestOptions = {
   agent?: boolean | http$Agent<tls$TLSSocket>,
   createConnection?: (
     options: tls$connectOptions,
-    callback?: Function,
+    callback?: any,
   ) => tls$TLSSocket,
   ...
 };
@@ -2892,7 +2892,7 @@ declare module 'module' {
 }
 
 declare class net$Socket extends stream$Duplex {
-  constructor(options?: Object): void;
+  constructor(options?: any): void;
   address(): net$Socket$address;
   bufferSize: number;
   bytesRead: number;
@@ -2904,7 +2904,7 @@ declare class net$Socket extends stream$Duplex {
     connectListener?: () => unknown,
   ): net$Socket;
   connect(port: number, connectListener?: () => unknown): net$Socket;
-  connect(options: Object, connectListener?: () => unknown): net$Socket;
+  connect(options: any, connectListener?: () => unknown): net$Socket;
   destroyed: boolean;
   end(
     chunkOrEncodingOrCallback?:
@@ -2923,7 +2923,7 @@ declare class net$Socket extends stream$Duplex {
   setEncoding(encoding?: string): this;
   setKeepAlive(enable?: boolean, initialDelay?: number): this;
   setNoDelay(noDelay?: boolean): this;
-  setTimeout(timeout: number, callback?: Function): this;
+  setTimeout(timeout: number, callback?: any): this;
   unref(): this;
   write(
     chunk: Buffer | Uint8Array | string,
@@ -2937,16 +2937,16 @@ declare class net$Server extends events$EventEmitter {
     port?: number,
     hostname?: string,
     backlog?: number,
-    callback?: Function,
+    callback?: any,
   ): net$Server;
-  listen(path: string, callback?: Function): net$Server;
-  listen(handle: Object, callback?: Function): net$Server;
+  listen(path: string, callback?: any): net$Server;
+  listen(handle: any, callback?: any): net$Server;
   listening: boolean;
-  close(callback?: Function): net$Server;
+  close(callback?: any): net$Server;
   address(): net$Socket$address;
   connections: number;
   maxConnections: number;
-  getConnections(callback: Function): void;
+  getConnections(callback: any): void;
   ref(): net$Server;
   unref(): net$Server;
 }
@@ -2959,7 +2959,7 @@ type net$connectOptions = {
   family?: number,
   lookup?: (
     domain: string,
-    options?: ?number | ?Object,
+    options?: ?number | ?any,
     callback?: (err: ?Error, address: string, family: number) => void,
   ) => unknown,
   path?: string,
@@ -3346,9 +3346,9 @@ declare module 'perf_hooks' {
     setResourceTimingBufferSize(maxSize: number): void;
     readonly timeOrigin: number;
     timerify<TArgs extends Iterable<unknown>, TReturn>(
-      fn: (...TArgs) => TReturn,
+      fn: (...args: TArgs) => TReturn,
       options?: Readonly<{histogram?: RecordableHistogram}>,
-    ): (...TArgs) => TReturn;
+    ): (...args: TArgs) => TReturn;
     toJSON(): unknown;
   }
 
@@ -3400,7 +3400,7 @@ declare module 'punycode' {
 
 declare module 'querystring' {
   declare function stringify(
-    obj: Object,
+    obj: any,
     separator?: string,
     equal?: string,
     options?: {encodeURIComponent?: (str: string) => string, ...},
@@ -3527,11 +3527,11 @@ declare module 'node:sqlite' {
     ): boolean;
   }
 
-  declare export var constants: {|
+  declare export var constants: {
     readonly SQLITE_CHANGESET_OMIT: number,
     readonly SQLITE_CHANGESET_REPLACE: number,
     readonly SQLITE_CHANGESET_ABORT: number,
-  |};
+  };
 }
 
 type readline$InterfaceCompleter = (
@@ -3540,7 +3540,7 @@ type readline$InterfaceCompleter = (
   | [Array<string>, string]
   | ((
       line: string,
-      ((err: ?Error, data: [Array<string>, string]) => void),
+      callback: (err: ?Error, data: [Array<string>, string]) => void,
     ) => void);
 
 declare class readline$Interface extends events$EventEmitter {
@@ -3549,7 +3549,7 @@ declare class readline$Interface extends events$EventEmitter {
   prompt(preserveCursor?: boolean): void;
   question(
     query: string,
-    optionsOrCallback: {|signal?: AbortSignal|} | ((answer: string) => void),
+    optionsOrCallback: {signal?: AbortSignal} | ((answer: string) => void),
     callback?: (answer: string) => void,
   ): void;
   resume(): void;
@@ -3564,7 +3564,7 @@ declare class readline$Interface extends events$EventEmitter {
       ...
     },
   ): void;
-  @@asyncIterator(): AsyncIterator<string>;
+  [Symbol.asyncIterator](): AsyncIterator<string>;
 }
 
 declare module 'readline' {
@@ -3657,7 +3657,7 @@ declare class stream$Readable extends stream$Stream {
   _read(size: number): void;
   _destroy(error: ?Error, callback: (error?: Error) => void): void;
   push(chunk: ?(Buffer | Uint8Array | string), encoding?: string): boolean;
-  @@asyncIterator(): AsyncIterator<string | Buffer>;
+  [Symbol.asyncIterator](): AsyncIterator<string | Buffer>;
 }
 
 type writableStreamOptions = {
@@ -3750,6 +3750,7 @@ type duplexStreamOptions = writableStreamOptions &
     writableHighWaterMark?: number,
     ...
   };
+// prettier-ignore
 declare class stream$Duplex extends stream$Readable mixins stream$Writable {
   // This is an unusual class at runtime, per the docs it "prototypally extends from Readable,
   // and then parasitically from Writable." Its static methods have incompatible signatures
@@ -3758,13 +3759,10 @@ declare class stream$Duplex extends stream$Readable mixins stream$Writable {
 
   // $FlowFixMe[incompatible-exact] See above
   // $FlowFixMe[incompatible-type] See above
-  static fromWeb(
-    pair: Readonly<{
-      readable: ReadableStream,
-      writable: WritableStream,
-    }>,
-    options?: duplexStreamOptions,
-  ): this;
+  static fromWeb(pair: Readonly<{
+    readable: ReadableStream,
+    writable: WritableStream,
+  }>, options?: duplexStreamOptions): this;
 
   // $FlowFixMe[incompatible-type] See above
   static toWeb(streamDuplex: stream$Duplex): {
@@ -3928,7 +3926,7 @@ declare module 'stream' {
 }
 
 declare class tty$ReadStream extends net$Socket {
-  constructor(fd: number, options?: Object): void;
+  constructor(fd: number, options?: any): void;
   isRaw: boolean;
   setRawMode(mode: boolean): void;
   isTTY: true;
@@ -4023,7 +4021,7 @@ type tls$connectOptions = {
   path?: string,
   lookup?: (
     domain: string,
-    options?: ?number | ?Object,
+    options?: ?number | ?any,
     callback?: (err: ?Error, address: string, family: number) => void,
   ) => unknown,
   requestOCSP?: boolean,
@@ -4103,13 +4101,13 @@ type tls$Certificate = {
   fingerprint256: string,
   ext_key_usage?: Array<string>,
   subjectaltname?: string,
-  infoAccess?: {[string]: Array<string>, ...},
+  infoAccess?: {[key: string]: Array<string>, ...},
   issuerCertificate?: tls$Certificate,
   ...
 };
 
 declare class tls$TLSSocket extends net$Socket {
-  constructor(socket: net$Socket, options?: Object): void;
+  constructor(socket: net$Socket, options?: any): void;
   authorized: boolean;
   authorizationError: string | null;
   encrypted: true;
@@ -4134,7 +4132,7 @@ declare class tls$TLSSocket extends net$Socket {
   getPeerCertificate(detailed?: boolean): tls$Certificate | null;
   getSession(): ?Buffer;
   getTLSTicket(): Buffer | void;
-  renegotiate(options: Object, callback: Function): boolean | void;
+  renegotiate(options: any, callback: any): boolean | void;
   setMaxSendFragment(size: number): boolean;
 }
 
@@ -4143,12 +4141,12 @@ declare class tls$Server extends net$Server {
     port?: number,
     hostname?: string,
     backlog?: number,
-    callback?: Function,
+    callback?: any,
   ): tls$Server;
-  listen(path: string, callback?: Function): tls$Server;
-  listen(handle: Object, callback?: Function): tls$Server;
-  close(callback?: Function): tls$Server;
-  addContext(hostname: string, context: Object): void;
+  listen(path: string, callback?: any): tls$Server;
+  listen(handle: any, callback?: any): tls$Server;
+  close(callback?: any): tls$Server;
+  addContext(hostname: string, context: any): void;
   getTicketKeys(): Buffer;
   setTicketKeys(keys: Buffer): void;
 }
@@ -4164,14 +4162,14 @@ declare module 'tls' {
   declare function getCiphers(): Array<string>;
   declare function convertNPNProtocols(
     NPNProtocols: Array<string>,
-    out: Object,
+    out: any,
   ): void;
   declare function checkServerIdentity(
     servername: string,
     cert: string,
   ): Error | void;
-  declare function parseCertString(s: string): Object;
-  declare function createSecureContext(details: Object): Object;
+  declare function parseCertString(s: string): any;
+  declare function createSecureContext(details: any): any;
   declare var SecureContext: tls$SecureContext;
   declare var TLSSocket: typeof tls$TLSSocket;
   declare var Server: typeof tls$Server;
@@ -4184,21 +4182,21 @@ declare module 'tls' {
   ): tls$Server;
   declare function connect(
     options: tls$connectOptions,
-    callback?: Function,
+    callback?: any,
   ): tls$TLSSocket;
   declare function connect(
     port: number,
     host?: string,
     options?: tls$connectOptions,
-    callback?: Function,
+    callback?: any,
   ): tls$TLSSocket;
   declare function createSecurePair(
-    context?: Object,
+    context?: any,
     isServer?: boolean,
     requestCert?: boolean,
     rejectUnauthorized?: boolean,
-    options?: Object,
-  ): Object;
+    options?: any,
+  ): any;
 }
 
 type url$urlObject = {
@@ -4211,7 +4209,7 @@ type url$urlObject = {
   readonly host?: string | null,
   readonly pathname?: string | null,
   readonly search?: string | null,
-  readonly query?: Object | null,
+  readonly query?: any | null,
   readonly hash?: string | null,
   ...
 };
@@ -4277,7 +4275,7 @@ declare module 'timers/promises' {
     delay?: number,
     value?: T,
     options?: TimerOptions,
-  ): AsyncIterator<T>;
+  ): AsyncIteratorObject<T>;
 
   declare export var scheduler: Readonly<{
     wait(delay: number, options?: TimerOptions): Promise<void>,
@@ -4286,7 +4284,7 @@ declare module 'timers/promises' {
 }
 
 declare module 'url' {
-  declare type Url = {|
+  declare type Url = {
     protocol: string | null,
     slashes: boolean | null,
     auth: string | null,
@@ -4295,21 +4293,21 @@ declare module 'url' {
     hostname: string | null,
     hash: string | null,
     search: string | null,
-    query: string | null | {[string]: string, ...},
+    query: string | null | {[key: string]: string, ...},
     pathname: string | null,
     path: string | null,
     href: string,
-  |};
+  };
 
-  declare type UrlWithStringQuery = {|
+  declare type UrlWithStringQuery = {
     ...Url,
     query: string | null,
-  |};
+  };
 
-  declare type UrlWithParsedQuery = {|
+  declare type UrlWithParsedQuery = {
     ...Url,
-    query: {[string]: string, ...},
-  |};
+    query: {[key: string]: string, ...},
+  };
 
   declare function parse(
     urlStr: string,
@@ -4341,7 +4339,7 @@ declare module 'url' {
     options?: Readonly<{windows?: boolean}>,
   ): string;
   declare class URLSearchParams {
-    @@iterator(): Iterator<[string, string]>;
+    [Symbol.iterator](): Iterator<[string, string]>;
 
     size: number;
 
@@ -4350,7 +4348,7 @@ declare module 'url' {
         | string
         | URLSearchParams
         | Array<[string, string]>
-        | {[string]: string, ...},
+        | {[key: string]: string, ...},
     ): void;
     append(name: string, value: string): void;
     delete(name: string, value?: void): void;
@@ -4499,30 +4497,30 @@ type util$ParseArgsOptionToValue<TOption> = TOption['type'] extends 'boolean'
     : empty;
 
 type util$ParseArgsOptionsToValues<TOptions> = {
-  [key in keyof TOptions]: util$ParseArgsOptionToValue<{|
+  [key in keyof TOptions]: util$ParseArgsOptionToValue<{
     multiple: false,
     ...TOptions[key],
-  |}>,
+  }>,
 };
 
 type util$ParseArgsToken =
-  | {|
+  | {
       kind: 'option',
       index: number,
       name: string,
       rawName: string,
       value?: string,
       inlineValue?: boolean,
-    |}
-  | {|
+    }
+  | {
       kind: 'positional',
       index: number,
       value: string,
-    |}
-  | {|
+    }
+  | {
       kind: 'option-terminator',
       index: number,
-    |};
+    };
 
 declare module 'util' {
   declare function debuglog(section: string): (data: any, ...args: any) => void;
@@ -4533,17 +4531,14 @@ declare module 'util' {
   declare function isRegExp(object: any): boolean;
   declare function isDate(object: any): boolean;
   declare function isError(object: any): boolean;
-  declare function inherits(
-    constructor: Function,
-    superConstructor: Function,
-  ): void;
-  declare function deprecate(f: Function, string: string): Function;
-  declare function promisify(f: Function): Function;
-  declare function callbackify(f: Function): Function;
+  declare function inherits(constructor: any, superConstructor: any): void;
+  declare function deprecate(f: any, string: string): any;
+  declare function promisify(f: any): any;
+  declare function callbackify(f: any): any;
   declare function stripVTControlCharacters(str: string): string;
 
   declare function parseArgs<
-    TOptions extends {readonly [string]: util$ParseArgsOption} = {},
+    TOptions extends {readonly [key: string]: util$ParseArgsOption} = {},
   >(config: {
     args?: Array<string>,
     options?: TOptions,
@@ -4557,7 +4552,7 @@ declare module 'util' {
   };
 
   declare function parseArgs<
-    TOptions extends {[string]: util$ParseArgsOption} = {},
+    TOptions extends {[key: string]: util$ParseArgsOption} = {},
   >(config: {
     args?: Array<string>,
     options?: TOptions,
@@ -4825,7 +4820,7 @@ declare module 'vm' {
     code: string,
     params: string[],
     options: vm$CompileFunctionOptions,
-  ): Function;
+  ): any;
 }
 
 type zlib$options = {
@@ -4844,7 +4839,7 @@ type zlib$brotliOptions = {
   finishFlush?: number,
   chunkSize?: number,
   params?: {
-    [number]: boolean | number,
+    [key: number]: boolean | number,
     ...
   },
   maxOutputLength?: number,
@@ -4856,7 +4851,7 @@ type zlib$zstdOptions = {
   finishFlush?: number,
   chunkSize?: number,
   params?: {
-    [number]: boolean | number,
+    [key: number]: boolean | number,
     ...
   },
   maxOutputLength?: number,
@@ -5193,11 +5188,11 @@ declare module 'assert' {
     deepEqual(actual: any, expected: any, message?: string): void,
     notDeepEqual(actual: any, expected: any, message?: string): void,
     throws(
-      block: Function,
-      error?: Function | RegExp | ((err: any) => boolean),
+      block: any,
+      error?: any | RegExp | ((err: any) => boolean),
       message?: string,
     ): void,
-    doesNotThrow(block: Function, message?: string): void,
+    doesNotThrow(block: any, message?: string): void,
     ifError(value: any): void,
     AssertionError: typeof AssertionError,
     strict: AssertStrict,
@@ -5218,11 +5213,11 @@ declare module 'assert' {
     deepStrictEqual(actual: any, expected: any, message?: string): void,
     notDeepStrictEqual(actual: any, expected: any, message?: string): void,
     throws(
-      block: Function,
-      error?: Function | RegExp | ((err: any) => boolean),
+      block: any,
+      error?: any | RegExp | ((err: any) => boolean),
       message?: string,
     ): void,
-    doesNotThrow(block: Function, message?: string): void,
+    doesNotThrow(block: any, message?: string): void,
     ifError(value: any): void,
     AssertionError: typeof AssertionError,
     strict: AssertStrict,
@@ -5379,12 +5374,9 @@ declare module 'v8' {
    * @since v20.13.0
    * @experimental
    */
+  declare function queryObjects(ctor: any, options?: {format: 'count'}): number;
   declare function queryObjects(
-    ctor: Function,
-    options?: {format: 'count'},
-  ): number;
-  declare function queryObjects(
-    ctor: Function,
+    ctor: any,
     options: {format: 'summary'},
   ): Array<string>;
 
@@ -5395,7 +5387,7 @@ declare module 'v8' {
    */
   declare function getCppHeapStatistics(
     detailLevel?: 'brief' | 'detailed',
-  ): Object;
+  ): any;
 
   /**
    * Checks if a string's internal representation uses one byte per character (Latin-1/ISO-8859-1 encoding).
@@ -5560,9 +5552,9 @@ type repl$DefineCommandOptions = (...args: Array<any>) => void | {
   ...
 };
 
-declare class $SymbolReplModeMagic mixins Symbol {}
-declare class $SymbolReplModeSloppy mixins Symbol {}
-declare class $SymbolReplModeStrict mixins Symbol {}
+declare opaque type $SymbolReplModeMagic: symbol;
+declare opaque type $SymbolReplModeSloppy: symbol;
+declare opaque type $SymbolReplModeStrict: symbol;
 
 declare module 'repl' {
   declare var REPL_MODE_MAGIC: $SymbolReplModeMagic;
@@ -5581,7 +5573,7 @@ declare module 'repl' {
     input?: stream$Readable,
     output?: stream$Writable,
     terminal?: boolean,
-    eval?: Function,
+    eval?: any,
     useColors?: boolean,
     useGlobal?: boolean,
     ignoreUndefined?: boolean,
@@ -5603,7 +5595,7 @@ declare module 'inspector' {
 
   declare function close(): void;
   declare function url(): string | void;
-  declare var console: Object;
+  declare var console: any;
   declare function waitForDebugger(): void;
 
   declare class Session extends events$EventEmitter {
@@ -5611,7 +5603,7 @@ declare module 'inspector' {
     connect(): void;
     connectToMainThread(): void;
     disconnect(): void;
-    post(method: string, params?: Object, callback?: Function): void;
+    post(method: string, params?: any, callback?: any): void;
   }
 }
 
@@ -5623,34 +5615,54 @@ type process$CPUUsage = {
   ...
 };
 
+type process$ResourceUsage = {
+  fsRead: number,
+  fsWrite: number,
+  involuntaryContextSwitches: number,
+  ipcReceived: number,
+  ipcSent: number,
+  majorPageFault: number,
+  maxRSS: number,
+  minorPageFault: number,
+  sharedMemorySize: number,
+  signalsCount: number,
+  swappedOut: number,
+  systemCPUTime: number,
+  unsharedDataSize: number,
+  unsharedStackSize: number,
+  userCPUTime: number,
+  voluntaryContextSwitches: number,
+  ...
+};
+
 declare class Process extends events$EventEmitter {
   abort(): void;
   allowedNodeEnvironmentFlags: Set<string>;
   arch: string;
   argv: Array<string>;
   chdir(directory: string): void;
-  config: Object;
+  config: any;
   connected: boolean;
   cpuUsage(previousValue?: process$CPUUsage): process$CPUUsage;
   cwd(): string;
   disconnect?: () => void;
   domain?: domain$Domain;
-  env: {[key: string]: string | void, ...};
+  env: {[key: string]: string | undefined, ...};
   emitWarning(warning: string | Error): void;
   emitWarning(
     warning: string,
-    typeOrCtor: string | ((...empty) => unknown),
+    typeOrCtor: string | ((...args: empty) => unknown),
   ): void;
   emitWarning(
     warning: string,
     type: string,
-    codeOrCtor: string | ((...empty) => unknown),
+    codeOrCtor: string | ((...args: empty) => unknown),
   ): void;
   emitWarning(
     warning: string,
     type: string,
     code: string,
-    ctor?: (...empty) => unknown,
+    ctor?: (...args: empty) => unknown,
   ): void;
   execArgv: Array<string>;
   execPath: string;
@@ -5668,7 +5680,7 @@ declare class Process extends events$EventEmitter {
   };
   initgroups?: (user: number | string, extra_group: number | string) => void;
   kill(pid: number, signal?: string | number): void;
-  mainModule: Object;
+  mainModule: any;
   memoryUsage: {
     (): {
       arrayBuffers: number,
@@ -5680,7 +5692,7 @@ declare class Process extends events$EventEmitter {
     },
     rss: () => number,
   };
-  nextTick: <T>(cb: (...T) => unknown, ...T) => void;
+  nextTick: <T>(cb: (...args: T) => unknown, ...args: T) => void;
   pid: number;
   platform: string;
   release: {
@@ -5691,10 +5703,11 @@ declare class Process extends events$EventEmitter {
     libUrl: string,
     ...
   };
+  resourceUsage(): process$ResourceUsage;
   send?: (
     message: any,
-    sendHandleOrCallback?: net$Socket | net$Server | Function,
-    callback?: Function,
+    sendHandleOrCallback?: net$Socket | net$Server | any,
+    callback?: any,
   ) => void;
   setegid?: (id: number | string) => void;
   seteuid?: (id: number | string) => void;
@@ -5723,8 +5736,8 @@ declare var __dirname: string;
 declare function setImmediate(
   callback: (...args: Array<any>) => unknown,
   ...args: Array<any>
-): Object;
-declare function clearImmediate(immediateObject: any): Object;
+): any;
+declare function clearImmediate(immediateObject: any): any;
 
 declare module 'worker_threads' {
   declare var isMainThread: boolean;
@@ -5792,15 +5805,15 @@ declare module 'worker_threads' {
     off(event: string | Symbol, listener: (...args: any[]) => void): this;
   }
 
-  declare type WorkerOptions = {|
-    env?: Object,
+  declare type WorkerOptions = {
+    env?: any,
     eval?: boolean,
     workerData?: any,
     stdin?: boolean,
     stdout?: boolean,
     stderr?: boolean,
     execArgv?: string[],
-  |};
+  };
 
   declare class Worker extends events$EventEmitter {
     readonly stdin: stream$Writable | null;

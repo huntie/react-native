@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <react/cxxstableapi/FrameworksGuard.h>
+#include <react/cxxstableapi/PrivateGuard.h>
 
 #include <React/RuntimeExecutor.h>
 #include <react/renderer/runtimescheduler/RuntimeScheduler.h>
@@ -203,7 +203,7 @@ class RuntimeScheduler_Modern final : public RuntimeSchedulerBase {
   void clearQueues();
 
   bool performingMicrotaskCheckpoint_{false};
-  void performMicrotaskCheckpoint(jsi::Runtime &runtime);
+  void performMicrotaskCheckpoint(jsi::Runtime &runtime, const RuntimeSchedulerTaskErrorHandler &onMicrotaskError);
 
   void reportLongTasks(const Task &task, HighResTimeStamp startTime, HighResTimeStamp endTime);
 

@@ -11,10 +11,11 @@
 
 #include <limits>
 
+#include <React/Graphics.h>
+#include <React/RendererCore.h>
+#include <React/RendererDebug.h>
+#include <React/Utils.h>
 #include <react/renderer/attributedstring/primitives.h>
-#include <react/renderer/debug/DebugStringConvertible.h>
-#include <react/renderer/graphics/Float.h>
-#include <react/utils/hash_combine.h>
 
 namespace facebook::react {
 
@@ -68,7 +69,20 @@ class ParagraphAttributes : public DebugStringConvertible {
   HyphenationFrequency android_hyphenationFrequency{};
 
   /*
+   * Strictness of the line-breaking rules (CSS `line-break`).
+   * Currently applied on Android only.
+   */
+  LineBreak lineBreak{};
+
+  /*
+   * Word-based line breaking (CSS `word-break`).
+   * Currently applied on Android only.
+   */
+  WordBreak wordBreak{};
+
+  /*
    * In case of font size adjustment enabled, defines the minimum font size.
+   * Deprecated in favor of minimumFontScale.
    */
   Float minimumFontSize{std::numeric_limits<Float>::quiet_NaN()};
 
@@ -85,33 +99,48 @@ class ParagraphAttributes : public DebugStringConvertible {
   std::optional<TextAlignmentVertical> textAlignVertical{};
 
   bool operator==(const ParagraphAttributes &rhs) const;
+  bool equalsForTextCache(const ParagraphAttributes &rhs) const;
 
 #pragma mark - DebugStringConvertible
 
 #if RN_DEBUG_STRING_CONVERTIBLE
   SharedDebugStringConvertibleList getDebugProps() const override;
 #endif
+
+ private:
+  template <bool Exact>
+  bool equals(const ParagraphAttributes &rhs) const;
 };
 
+namespace detail {
+
+template <typename FloatProjection>
+size_t hashParagraphAttributes(const ParagraphAttributes &attributes, FloatProjection projectFloat)
+{
+  return facebook::react::hash_combine(
+      attributes.maximumNumberOfLines,
+      attributes.ellipsizeMode,
+      attributes.textBreakStrategy,
+      attributes.textWidthMode,
+      attributes.adjustsFontSizeToFit,
+      projectFloat(attributes.minimumFontSize),
+      attributes.includeFontPadding,
+      attributes.android_hyphenationFrequency,
+      attributes.lineBreak,
+      attributes.wordBreak,
+      projectFloat(attributes.minimumFontScale),
+      attributes.textAlignVertical);
+}
+
+} // namespace detail
 } // namespace facebook::react
 
 namespace std {
-
 template <>
 struct hash<facebook::react::ParagraphAttributes> {
   size_t operator()(const facebook::react::ParagraphAttributes &attributes) const
   {
-    return facebook::react::hash_combine(
-        attributes.maximumNumberOfLines,
-        attributes.ellipsizeMode,
-        attributes.textBreakStrategy,
-        attributes.textWidthMode,
-        attributes.adjustsFontSizeToFit,
-        attributes.minimumFontSize,
-        attributes.includeFontPadding,
-        attributes.android_hyphenationFrequency,
-        attributes.minimumFontScale,
-        attributes.textAlignVertical);
+    return facebook::react::detail::hashParagraphAttributes(attributes, std::identity{});
   }
 };
 } // namespace std
