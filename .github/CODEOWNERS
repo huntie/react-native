@@ -4,6 +4,7 @@
 /packages/react-native/src/ @react/native-js-api
 /packages/react-native/types/ @react/native-js-api
 /packages/virtualized-lists/ @react/native-js-api
+/packages/react-native/ReactNativeApi.d.ts @react/native-js-api
 
 /packages/react-native/ReactAndroid/ @react/native-android
 /packages/react-native/React/ @react/native-apple
